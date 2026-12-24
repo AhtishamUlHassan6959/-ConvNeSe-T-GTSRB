@@ -1,0 +1,76 @@
+ Method  seed  accuracy  macro  directional  reversed   time
+   Conv    42    95.495 91.210       79.922       242 52.725
+   Conv    43    95.796 91.226       82.326       206 53.134
+   Conv    44    95.534 90.608       84.264       189 53.513
+    GAP    42    78.187 68.365       66.822       230  5.059
+    GAP    43    78.504 68.879       66.434       242  1.121
+    GAP    44    78.702 69.541       68.140       234  1.078
+ Sorted    42    84.363 76.268       75.194       224  6.243
+ Sorted    43    84.766 76.441       74.574       227  3.258
+ Sorted    44    84.711 76.425       75.891       228  6.494
+Spatial    42    86.904 82.069       89.225        41  4.233
+Spatial    43    87.522 82.782       89.380        35  7.405
+Spatial    44    87.466 82.547       89.225        40  3.369 [[ 374  246    0    0   10    0    0]
+ [  87  273    0    0    0    0    0]
+ [   0    0  316   44    0    0    0]
+ [   0    0   87   93    0    0    0]
+ [   0    4    0    0 1964   65   37]
+ [   0    0    0    0  108  160    2]] 170.31969972100012
+Track overlap
+split
+train         27446
+validation    11763
+dtype: int64 1307
+Validation and training minutes 99.22355408200856 53.12389332273335
+Aggregate 70-epoch result 96.23119556611243 66 3.6188044338875613
+Subset [33 34 36 37 38 39] images 1290 Sorted/Spatial 75.21963824289406 89.27648578811369 gains and losses 574 30 net by seed [181 191 172]
+Subset [34, 37, 39] images 270 Sorted/Spatial 35.06172839506173 76.41975308641975 gains and losses 338 3 net by seed [113 116 106]
+Subset [33, 36, 38] images 1020 Sorted/Spatial 85.84967320261437 92.6797385620915 gains and losses 236 27 net by seed [68 75 66]
+Subset [33 36 37 38 39] images 1170 Sorted/Spatial 80.14245014245014 88.57549857549859 gains and losses 324 28 net by seed [ 97 107  92]
+Subset [33 34 36 37 39] images 600 Sorted/Spatial 51.22222222222222 79.88888888888889 gains and losses 528 12 net by seed [171 178 167]
+Subset [ 0  1  2  3  4  5  6  7  8  9 10 11 12 13 14 15 16 17 18 19 20 21 22 23
+ 24 25 26 27 28 29 30 31 32 35 40 41 42] images 11340 Sorted/Spatial 85.68195179306291 87.07231040564373 gains and losses 1329 856 net by seed [140 157 176]
+Subset [ 0  1  2  3  4  5  6  7  8  9 10 11 12 13 14 15 16 17 18 19 20 21 22 23
+ 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42] images 12630 Sorted/Spatial 84.61335444708367 87.29743995777251 gains and losses 1903 886 net by seed [321 348 348]
+Conv six-class mean recall 71.46355724254275
+Reversals by class [(np.int64(33), np.int64(246)), (np.int64(34), np.int64(87)), (np.int64(36), np.int64(44)), (np.int64(37), np.int64(87)), (np.int64(38), np.int64(65)), (np.int64(39), np.int64(108))]
+Straight prediction on class 37 0 double curve to roadwork 0
+GAP six-class mean recall 42.730331262939956
+Reversals by class [(np.int64(33), np.int64(132)), (np.int64(34), np.int64(263)), (np.int64(36), np.int64(48)), (np.int64(37), np.int64(51)), (np.int64(38), np.int64(20)), (np.int64(39), np.int64(192))]
+Straight prediction on class 37 73 double curve to roadwork 34
+Sorted six-class mean recall 54.14941338854382
+Reversals by class [(np.int64(33), np.int64(120)), (np.int64(34), np.int64(249)), (np.int64(36), np.int64(82)), (np.int64(37), np.int64(79)), (np.int64(38), np.int64(2)), (np.int64(39), np.int64(147))]
+Straight prediction on class 37 17 double curve to roadwork 23
+Spatial six-class mean recall 78.25713135495744
+Reversals by class [(np.int64(33), np.int64(8)), (np.int64(34), np.int64(1)), (np.int64(36), np.int64(15)), (np.int64(37), np.int64(0)), (np.int64(38), np.int64(0)), (np.int64(39), np.int64(92))]
+Straight prediction on class 37 45 double curve to roadwork 47
+          file  label  GAP_42  GAP_43  GAP_44  Spatial_42  Spatial_43  Spatial_44  Sorted_42  Sorted_43  Sorted_44  Conv_42  Conv_43  Conv_44
+Test/00122.png      1       1       1       1           2           2           2          1          1          1        1        1        1
+Test/00254.png     34      33      33      33          34          34          34         33         33         33       33       34       34
+Mean validation curves                validation_accuracy  validation_loss
+method  epoch                                      
+GAP     1                68.512863         1.066005
+        2                73.760249         0.870093
+        3                75.499012         0.797196
+        4                76.581848         0.761420
+        5                77.220809         0.738251
+Sorted  1                81.945153         0.602131
+        2                84.130621         0.537094
+        3                84.484027         0.528954
+        4                84.826124         0.522810
+        5                85.018377         0.523210
+Spatial 1                85.122985         0.493278
+        2                87.054000         0.428374
+        3                87.627931         0.409059
+        4                87.933276         0.398365
+        5                88.235794         0.390600
+              precision    recall  f1-score       support
+accuracy       0.962312  0.962312  0.962312      0.962312
+macro avg      0.931116  0.922582  0.918390  12630.000000
+weighted avg   0.967433  0.962312  0.961707  12630.000000
+ epoch  train_loss  train_accuracy  val_loss  val_accuracy  learning_rate
+     1    3.155774       13.958318  2.632458     25.155147       0.000100
+    10    0.370632       87.987321  0.058679     97.959704       0.000493
+    66    0.083097       97.271005  0.001581     99.982998       0.000015
+    70    0.081643       97.300153  0.001892     99.957494       0.000010
+Arrows correct, reversed, other 1098 168 24

@@ -1,0 +1,12 @@
+\begin{table}[!htbp]\centering\small
+\caption{GTSRB accuracy (\%, higher is better). The first row is a published headline with an unclear evaluation split. My 70-epoch result is one run. My shorter runs show mean $\pm$ sample standard deviation for seeds 42--44. Published methods follow their own protocols.}\vspace{3pt}
+\begin{tabular}{@{}lrr@{}}\toprule
+Method & Source or setting & Accuracy \\
+\midrule
+ConvNeSe-T & Wei et al. (2024) & 99.85 \\
+ConvNeSe-T & Flip ON, 70 epochs & 96.23 \\
+ConvNeSe-T & Flip ON, 10 epochs & 95.61 $\pm$ 0.16 \\
+Spatial & MobileNetV3-Small, 5 epochs & 87.30 $\pm$ 0.34 \\
+Spiking CNN, 30 steps & Schulte and Peters (2026) & 98.85 $\pm$ 0.18 \\
+GELU CNN & Yildiz et al. (2026) & 99.75 \\
+\bottomrule\end{tabular}\end{table}

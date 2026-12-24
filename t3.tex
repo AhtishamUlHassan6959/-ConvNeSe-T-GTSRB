@@ -1,0 +1,10 @@
+\begin{table}[!htbp]\centering\small
+\caption{Official GTSRB test accuracy (\%, higher is better) on 12,630 images. The last column shows the mean and sample standard deviation across independent fits. ConvNeSe-T used horizontal flipping.}\vspace{3pt}
+\begin{tabular}{@{}lrrrrr@{}}\toprule
+Method & Epochs & 42 & 43 & 44 & Mean $\pm$ SD \\
+\midrule
+ConvNeSe-T & 10 & 95.4949 & 95.7957 & 95.5344 & 95.6083 $\pm$ 0.1635 \\
+GAP & 5 & 78.1869 & 78.5036 & 78.7015 & 78.4640 $\pm$ 0.2596 \\
+Sorted & 5 & 84.3626 & 84.7664 & 84.7110 & 84.6134 $\pm$ 0.2189 \\
+Spatial & 5 & 86.9042 & 87.5218 & 87.4663 & 87.2974 $\pm$ 0.3417 \\
+\bottomrule\end{tabular}\end{table}

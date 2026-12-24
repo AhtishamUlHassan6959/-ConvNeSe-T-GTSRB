@@ -1,0 +1,28 @@
+          file  label  GAP_42  GAP_43  GAP_44  Spatial_42  Spatial_43  Spatial_44  Sorted_42  Sorted_43  Sorted_44  full
+Test/00122.png      1       1       1       1           2           2           2          1          1          1     1
+Test/00254.png     34      33      33      33          34          34          34         33         33         33    34
+          file  label  GAP_42  GAP_43  GAP_44  Spatial_42  Spatial_43  Spatial_44  Sorted_42  Sorted_43  Sorted_44  full
+Test/00003.png     33      35      33      35          33          33          33         35         35         33    34
+Test/00081.png     33      33      33      33          33          33          33         33         33         33    34
+Test/00099.png     33      34      34      34          33          33          33         33         34         34    34
+          file  label  GAP_42  GAP_43  GAP_44  Spatial_42  Spatial_43  Spatial_44  Sorted_42  Sorted_43  Sorted_44  full
+Test/01242.png     37      35      35      35          35          35          35         35         35         35    37
+Test/02095.png     37      36      36      36          35          35          35         36         36         36    36
+          file  label  GAP_42  GAP_43  GAP_44  Spatial_42  Spatial_43  Spatial_44  Sorted_42  Sorted_43  Sorted_44  full
+Test/00736.png     39      38      38      38          39          39          39         38         38         38    39
+Test/01175.png     39      38      38      38          39          39          39         38         38         38    39
+accuracy_pct_Spatial_minus_GAP           8.431662
+accuracy_pct_Spatial_minus_Sorted        2.377483
+macro_F1_pct_Spatial_minus_GAP          12.366958
+macro_F1_pct_Spatial_minus_Sorted        5.414065
+directional_pct_Spatial_minus_GAP       19.767953
+directional_pct_Spatial_minus_Sorted    12.226599
+dtype: float64 accuracy_pct_Spatial_minus_GAP           9.235269
+accuracy_pct_Spatial_minus_Sorted        2.990688
+macro_F1_pct_Spatial_minus_GAP          14.708176
+macro_F1_pct_Spatial_minus_Sorted        6.762571
+directional_pct_Spatial_minus_GAP       24.521452
+directional_pct_Spatial_minus_Sorted    15.887096
+dtype: float64
+Fewer, more, same 217 1 1072
+Relative drop (%) 82.91605301914579

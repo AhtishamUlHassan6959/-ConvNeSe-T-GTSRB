@@ -1,0 +1,12 @@
+\begin{table}[!htbp]\centering\small
+\caption{Paired gains on the GTSRB test set in percentage points. Each column subtracts the comparison method from Spatial for the same seed. Positive values favor Spatial. SD is the sample standard deviation.}\vspace{3pt}
+\begin{tabular}{@{}lrrrrr@{}}\toprule
+Comparison & Metric & 42 & 43 & 44 & Mean $\pm$ SD \\
+\midrule
+GAP & Accuracy & 8.72 & 9.02 & 8.76 & 8.83 $\pm$ 0.16 \\
+GAP & Macro F1 & 13.70 & 13.90 & 13.01 & 13.54 $\pm$ 0.47 \\
+GAP & Arrows & 22.40 & 22.95 & 21.09 & 22.14 $\pm$ 0.96 \\
+Sorted & Accuracy & 2.54 & 2.76 & 2.76 & 2.68 $\pm$ 0.12 \\
+Sorted & Macro F1 & 5.80 & 6.34 & 6.12 & 6.09 $\pm$ 0.27 \\
+Sorted & Arrows & 14.03 & 14.81 & 13.33 & 14.06 $\pm$ 0.74 \\
+\bottomrule\end{tabular}\end{table}

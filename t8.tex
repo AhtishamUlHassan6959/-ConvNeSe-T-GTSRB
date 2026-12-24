@@ -1,0 +1,12 @@
+\begin{table}[!htbp]\centering\small
+\caption{GTSRB recall by true instruction (\%, higher is better), averaged over seeds 42--44. Image counts refer to distinct test photographs. ConvNeSe-T used ten epochs. The other methods used five.}\vspace{3pt}
+\begin{tabular}{@{}lrrrrr@{}}\toprule
+Instruction & Images & ConvNeSe-T & GAP & Sorted & Spatial \\
+\midrule
+Turn right & 210 & 59.37 & 68.25 & 74.92 & 96.83 \\
+Turn left & 120 & 75.83 & 13.33 & 27.22 & 96.11 \\
+Straight or right & 120 & 87.78 & 36.94 & 46.11 & 58.06 \\
+Straight or left & 60 & 51.67 & 18.33 & 35.00 & 60.00 \\
+Keep right & 690 & 94.88 & 90.63 & 96.09 & 97.44 \\
+Keep left & 90 & 59.26 & 28.89 & 45.56 & 61.11 \\
+\bottomrule\end{tabular}\end{table}

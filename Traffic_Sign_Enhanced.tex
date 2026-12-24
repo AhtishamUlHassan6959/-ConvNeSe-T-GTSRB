@@ -1,0 +1,385 @@
+\documentclass[preprint,11pt,authoryear]{elsarticle}
+\usepackage{lmodern,booktabs,graphicx,url}
+\usepackage[a4paper,margin=25mm]{geometry}
+\setlength{\tabcolsep}{5pt}
+\emergencystretch=2em
+\raggedbottom
+\journal{Journal of Traffic and Transportation Engineering (English Edition)}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Traffic Sign Recognition: Reproducing ConvNeSe-T and Exploring Spatial Pooling for Directional Sign Classification},pdfauthor={Ahtisham Ul Hassan Malik}}
+\setlength{\textfloatsep}{11pt}
+\setlength{\intextsep}{11pt}
+\begin{document}
+
+
+\thispagestyle{empty}
+\noindent{\fontsize{15}{18}\selectfont\bfseries\raggedright Traffic Sign Recognition: Reproducing ConvNeSe-T and\\Exploring Spatial Pooling for Directional Sign Classification\par}
+\vspace{11pt}
+\noindent{\large Ahtisham Ul Hassan Malik\textsuperscript{a}}\par
+\vspace{5pt}
+\noindent{\small\itshape\textsuperscript{a} School of Electrical Engineering and Computer Science, National University of Sciences and Technology (NUST), Islamabad, Pakistan\par}
+\vspace{9pt}\hrule\vspace{11pt}
+\noindent\begin{minipage}[t]{.258\linewidth}
+{\small A R T I C L E\quad I N F O}\par\vspace{5pt}\hrule\vspace{6pt}
+\raggedright\normalsize\textit{Keywords:}\\
+Traffic sign recognition\\ConvNeSe-T\\Spatial pooling\\MobileNetV3-Small\\Transfer learning\\GTSRB
+\end{minipage}\hfill
+\begin{minipage}[t]{.701\linewidth}
+{\small A B S T R A C T}\par\vspace{5pt}\hrule\vspace{6pt}
+\normalsize A left turn and a right turn can look almost the same. Does keeping the position of an arrow help a model tell them apart? I tested this on the German Traffic Sign Recognition Benchmark. First, I reproduced ConvNeSe-T with horizontal flipping. It reached 96.23\% accuracy on 12,630 test images after a 70-epoch training schedule. Three shorter runs averaged 95.61\% after ten epochs. I then used a fixed MobileNetV3-Small network. Two classifiers used the same four values per feature map and the same 99,115 trainable parameters. One sorted the values by size. The other kept them in place. Keeping position raised accuracy from 84.61\% to 87.30\% overall and from 75.22\% to 89.28\% on six arrow classes. Across three runs on 1,290 arrow images, opposite-direction errors fell from 679 to 116, a reduction of 82.92\%. The largest gain came on left turns.
+\end{minipage}\par\vspace{10pt}\hrule
+
+\section{Introduction}
+
+In one test photograph, a blue sign tells the driver to turn left. One classifier read it as a right turn in all three runs. A second classifier read it correctly every time. Both saw the same image and received the same four numbers from each feature map. The difference was the order of those numbers.
+
+I began by reproducing ConvNeSe-T, a model for traffic sign recognition developed by Wei et al. (2024). It correctly read 12,154 of 12,630 test signs. Yet 90 of the 210 right-turn signs became left turns. Overall accuracy alone gave little warning of this error.
+
+I then asked a narrower question. If the model has already found a useful pattern, how much does it help to know where that pattern appeared? I tested this with a separate, fixed network. My contribution is a controlled comparison of two ways to order the same regional measurements. At the same classifier size, keeping position reduced reversals by 82.92\%. I also counted how often a model gave the opposite instruction.
+
+\begin{enumerate}\setlength{\itemsep}{1pt}
+\item I checked the published training recipe against an independent ConvNeSe-T run (Tables 1--2 and Figures 1 and 3).
+\item I measured the variation across three shorter runs (Tables 3--5 and Figure 4).
+\item I compared three ways to summarize the same image features (Tables 6--7 and Figures 2 and 5).
+\item I traced changes in accuracy to individual signs and error types (Tables 8--9 and Figures 6--8).
+\end{enumerate}
+
+\section{Related work}
+\subsection{Reading a sign and reading its direction}
+
+The German Traffic Sign Recognition Benchmark (GTSRB) contains 43 classes. A camera records several views of the same physical sign as it approaches. These views form a track (Stallkamp et al., 2011, 2012). A new view of a familiar sign may be easier to recognize than a sign the model has never seen. This matters when choosing which images to use for validation.
+
+Some studies aim to run a model on small devices. Wong et al. (2018) designed MicronNet for this purpose. Other studies ask how the network should process each image. Wei et al. (2024) combined features at different scales with a mechanism that gives more weight to selected feature maps. This approach draws on the ConvNeXt design (Liu et al., 2022) and squeeze-and-excitation blocks (Hu et al., 2018).
+
+Recent work has explored how long a spiking network needs to process a sign (Schulte and Peters, 2026) and how changing the activation function affects accuracy (Yildiz et al., 2026). These studies give useful benchmarks. My question concerns a different choice within a classifier. I keep the network fixed and change which information reaches its last layer.
+
+\subsection{What happens when an image changes?}
+
+Training on different versions of an image can help a model deal with changes in appearance. A useful transformation must still agree with the label (Shorten and Khoshgoftaar, 2019). Soufi and Valdenegro-Toro (2019) explored how to turn sign symbols into realistic training images. Wei et al. (2024) used random crops and horizontal reflections.
+
+A mirror changes a left arrow into a right arrow. A training label that still says left now conflicts with the picture. I kept the published reflection setting in my reproduction. I examine the resulting errors and describe a separate test that could measure how much the label rule matters.
+
+\subsection{What does an average leave out?}
+
+A feature map is a grid of numbers. A high value means the network responded strongly at that location. Global average pooling (GAP) replaces the grid with one mean (Lin et al., 2014). Two grids can have the same mean even if their strongest responses are on opposite sides.
+
+Spatial pyramids keep information about different parts of an image (Lazebnik et al., 2006). He et al. (2014) used regional pooling inside a deep network. Hou et al. (2021) kept separate information about rows and columns in a method called coordinate attention. These studies show why location may matter. A comparison of one average with four averages also changes the number of inputs. To separate these effects, I gave two classifiers the same four averages and changed how I ordered them.
+
+\section{Materials and methods}
+\subsection{One test set and two ways to split the training images}
+
+I used the official GTSRB test set of 12,630 images for both experiments. I kept it separate while fitting the models. I divided the other 39,209 images into training and validation sets. I used seed 42 to make each split and kept the class proportions close to those in the full set.
+
+\begin{center}\small
+\noindent{\textbf{Data split audit.} GTSRB image counts from the saved split files. A shared track has at least one image in each group. Fewer shared tracks give a stricter check on new signs.}
+\par\medskip\input{audit.tex}\end{center}
+
+The split audit shows why I compare methods within each experiment. Every ConvNeSe-T validation track also appeared in training. In the pooling experiment I kept all views of each sign together. Both models saw the same official test images, but their training and validation groups differed.
+
+For the direction check, I selected three pairs of signs. Classes 33 and 34 mean turn right and turn left. Classes 36 and 37 allow straight travel or a turn. Classes 38 and 39 mean keep right and keep left. These six classes contain 1,290 test images.
+
+\subsection{How I reproduced ConvNeSe-T}
+
+Figure 1 shows my implementation. I used a random crop resized to $224\times224$ pixels during training and flipped each image horizontally with probability 0.5. I kept its label. For validation and testing, I resized the image to $256\times256$ and took the central $224\times224$ pixels. I used ImageNet normalization in both cases.
+
+\begin{figure}[!htbp]\centering\includegraphics[width=\linewidth]{architecture.pdf}
+\caption{My ConvNeSe-T reconstruction for GTSRB. (a) The network reduces the image size and increases the number of channels. The numbers on the left give the output size at each stage. (b) The skip connection carries the input to the addition step (+). I drew this diagram from my code and Wei et al. (2024, Figs. 1--4 and 6). Image 00081 is from the GTSRB test set (Stallkamp et al., 2011).}
+\end{figure}
+
+The first layer reads non-overlapping $4\times4$ patches. Each stage then works on a smaller grid with more channels. Inside a block, a depthwise filter processes each channel separately. The next layers expand and reduce the number of channels. GELU is the activation function between them. After adding the input back, the squeeze-and-excitation (SE) block adjusts the weight of each channel. A final average and a linear layer give 43 scores.
+
+I trained the full network with AdamW (Loshchilov and Hutter, 2019), batches of 16 and weight decay of 0.05. The learning rate rose to 0.0005 over five epochs and then fell to 0.00001 along a cosine curve. I ran one 70-epoch schedule with seed 42. I also trained three fresh models for ten epochs with seeds 42, 43 and 44. Each schedule ended at the same minimum learning rate. I selected the checkpoint with the highest validation accuracy in each run.
+
+\subsection{How I tested the value of position}
+
+I used MobileNetV3-Small (Howard et al., 2019) with ImageNet weights from the timm model card (timm, n.d.). I kept the network fixed and saved its features once, following the idea of using a pretrained network as a feature extractor (Razavian et al., 2014). I resized the short side to 256 pixels, took a central crop of 224 pixels per side and used the model's normalization settings.
+
+\begin{figure}[!htbp]\centering\includegraphics[width=\linewidth]{pooling_map.pdf}
+\caption{Three ways to use the same frozen MobileNetV3-Small features on GTSRB. Accuracy is the mean over three seeds on 12,630 test images. Parameter counts cover the classifier. In the example below, switching the two columns gives the same sorted values but changes the spatial values. I drew the diagram using my results and the backbone described by Howard et al. (2019). The input is GTSRB image 00081 (Stallkamp et al., 2011).}
+\end{figure}
+
+Figure 2 follows one image through the three classifiers. GAP takes the mean of all 49 cells in each map. Spatial takes four means in the order top left, top right, bottom left and bottom right. The grid is seven cells wide and seven high. Adaptive pooling therefore uses four overlapping $4\times4$ regions that share the middle row or column. Sorted takes these same four means and sorts them from low to high within each map.
+
+In the example, the strongest value moves from the left to the right. Sorted gives the same list both times. Spatial puts the value 8 in a different slot. A classifier can give these slots different weights. This is the only change between the two four-region inputs before scaling.
+
+I scaled each feature using its training mean and standard deviation. For each method I fitted a linear classifier for five epochs with AdamW, a learning rate of 0.001, weight decay of 0.01 and batches of up to 256. Within each seed, the classifiers saw images in the same order. Sorted and Spatial also started with the same weights. I used epoch five for all nine tests.
+
+\subsection{How I counted errors and measured uncertainty}
+
+Accuracy is the share of images classified correctly. Recall measures how many signs of one class the model found. Precision measures how often a prediction of that class was right. The F1 score combines the two. Macro F1 gives each class the same weight. Directional accuracy uses the six arrow classes and still requires the exact sign.
+
+After examining the class results, I counted reversals. Predicting keep left for keep right counts as a reversal. Predicting turn left for keep right changes the instruction too, so I counted it as another error.
+
+For each seed I subtracted the Sorted score from the Spatial score. I used the three differences to calculate the mean, sample standard deviation (SD) and an exploratory 95\% Student's $t$ interval (Student, 1908). The interval is the mean plus or minus $4.303\,\mathrm{SD}/\sqrt{3}$. It assumes independent, approximately normal seed differences. Three runs give little evidence about that assumption. The interval measures variation from training on a fixed split. It does not estimate uncertainty for new roads or new test tracks.
+\section{Results and discussion}
+
+
+\subsection{Reproducing ConvNeSe-T on the official test set}
+
+
+Table 1 compares my reproduction with the published model and two recent studies on the German Traffic Sign Recognition Benchmark (GTSRB). I trained ConvNeSe-T for 70 epochs with horizontal flipping enabled and seed 42. Validation accuracy selected the checkpoint at epoch 66. It correctly classified 12,154 of the 12,630 official test images, giving 96.23\% accuracy and 476 errors. This is my full-length reproduction result.
+
+\input{t1.tex}
+
+
+Wei et al. (2024, Table 6) report 99.85\% for ConvNeSe-T with the SE block. My test accuracy was 3.62 percentage points lower. The paper describes a separate test set in Section 3.1.1. In the discussion of their Figure 10, the authors also give 99.85\% as training accuracy and 99.99\% as validation accuracy. I could not confirm that the 99.85\% in their table came from the same official test images. The gap is a difference between reported numbers. Its cause remains open.
+
+I matched the reported batch size of 16, the 70 training epochs, random crops and the 50\% probability of horizontal reflection. Reproducing those settings still leaves choices about which photographs enter each split and which checkpoint is selected. A camera often takes several pictures of one physical sign. A validation set containing familiar signs may favor a different checkpoint from one containing entirely new signs. The short runs below show how large the difference between validation and test accuracy can be in this reconstruction. The test predictions and split identifiers from Wei et al. would allow a closer comparison.
+
+On GTSRB, Schulte and Peters (2026, Table 1) reported 98.85\% for their spiking network at 30 time steps without population decoding. Yildiz et al. (2026, Table 4) reported 99.75\% for their GELU model. These studies used different networks and training procedures. For example, Yildiz et al. used an 80/20 training and validation split. Their scores give context for the task. My comparison of Sorted and Spatial tests one change while keeping the training setup fixed.
+
+\subsection{Learning and errors in the 70-epoch reproduction}
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\linewidth]{full_curves.pdf}
+\caption{ConvNeSe-T on GTSRB with horizontal flipping and seed 42. Training and validation accuracy (left) and cross-entropy loss (right) over 70 epochs. Higher accuracy and lower loss are better. Both plots use linear scales.}
+\end{figure}
+
+Figure 3 shows that the largest changes came early. Training accuracy rose from 13.96\% in the first epoch to 87.99\% by epoch ten. The learning rate reached 0.0005 at epoch five and fell to 0.00001 at epoch 70. The model continued to learn after the early rise. Training loss fell from 0.371 at epoch ten to 0.082 at epoch 70.
+
+The highest validation accuracy was 99.983\% at epoch 66. At that point, training accuracy was 97.27\% and validation loss was 0.00158. The final validation accuracy was slightly lower at 99.957\%. I used the epoch 66 checkpoint for the official test. Its accuracy of 96.23\% was 3.75 percentage points below the peak validation score. The image split helps explain why validation looked easier. All 1,307 training and validation tracks had photographs on both sides of the split. The 12,630 official test images were separate.
+
+On the test set, macro precision was 93.11\%, macro recall was 92.26\% and macro F1 was 91.84\%. Weighting each class by the number of test images raised F1 to 96.17\%. This difference means that some less common classes were harder for the model. The six arrow classes show why an overall average can hide important errors.
+
+\input{t2.tex}
+
+Table 2 shows that ConvNeSe-T read 1,098 of the 1,290 directional signs correctly (85.12\%). Of the 192 errors, 168 reversed the direction while keeping the type of instruction. The other 24 changed the instruction in another way. For example, the model read 18 keep-right signs as instructions to use a roundabout.
+
+The largest confusion was between right and left turns. Of 210 right turns, 90 were read as left turns. In the reverse direction, only two of 120 left turns were read as right turns. These two counts show why a separate check for each direction matters. They describe one prediction per image from the selected model. The three shorter runs below each make a new prediction for the same images.
+
+\subsection{Variation across training seeds}
+
+
+\input{t3.tex}
+
+
+Table 3 shows how much the test score changed when I trained each model again. The three short ConvNeSe-T runs scored 95.49\%, 95.80\% and 95.53\%. Their mean was 95.61\%, with a sample SD of 0.16 percentage points. In all three runs, the best validation score came at epoch ten. For seed 42, the full schedule scored 0.74 points higher than the short schedule.
+
+I started each short run from new weights. I kept the image split fixed and adjusted the learning rate schedule to end at epoch ten. The three scores answer how repeatable this short schedule was. Combining them with the 70-epoch score would mix two training budgets. The short-run average was 0.62 percentage points below the long run. That comparison cannot show the average effect of training for another 60 epochs.
+
+\input{t4.tex}
+
+
+Table 4 gives the number of correct decisions in each short run. I checked the results against the saved labels for every test image. All three models read the same 11,737 images correctly. They also shared 250 images that they all missed. For 205 of those 250 images, the three models chose the same answer. These examples give a clear starting point for checking which signs stay difficult when the model starts from new weights.
+
+\begin{figure}[!htbp]\centering\includegraphics[width=.96\linewidth]{training.pdf}\caption{ConvNeSe-T on GTSRB with horizontal flipping. Points show means and bars show one sample standard deviation over seeds 42, 43 and 44. Higher accuracy and lower cross-entropy are better.}\end{figure}
+
+Figure 4 shows why I report test accuracy separately. During training, random cropping and reflection change the images presented to the model. Validation uses a fixed view. The two curves therefore measure performance under different image conditions. At epoch ten, mean validation accuracy exceeded mean test accuracy by 3.61 points.
+
+The short runs reached a mean validation accuracy of 99.22\%. These runs used exactly the same image split as the 70-epoch run. The official test set remained separate. Its 95.61\% score is therefore the figure I use to describe performance on the test images.
+
+\subsection{Which instructions did ConvNeSe-T confuse?}
+
+
+\input{t5.tex}
+
+
+Table 5 follows each true instruction across the possible predictions. The first row contains 630 decisions from 210 right-turn images evaluated three times. The model correctly read 374 of these decisions. It chose a left turn 246 times and keep right ten times. In the other direction, 87 of 360 left-turn decisions became right turns. The two types of turn errors account for 333 of the 637 opposite-direction errors.
+
+A mirror image of a right turn looks like a left turn. In my code, both images still carry the right-turn label. This creates a clear conflict for this pair. To measure its effect, I would train three versions on the same track split. One would leave the images unchanged. A second would mirror images and keep their labels. A third would swap the labels within each left and right pair when mirroring those signs. The training budget and random seeds would stay fixed.
+
+The error counts alone cannot tell how much this conflict affected the final model. Other factors, including the number of training images for each sign, may also matter. The next experiment keeps the image features fixed so I can study the role of location separately.
+
+\subsection{What changes when the classifier keeps position?}
+
+
+I used the same official test images for my second experiment. A frozen MobileNetV3-Small network (Howard et al., 2019) supplied features. Global average pooling (GAP) kept one mean per feature map. Sorted kept four regional means in increasing order. Spatial kept the same four means in their original locations. I trained each classifier for five epochs on the training portion of a track-based split. I used 27,419 training images and 11,790 validation images. No test image was used to fit the classifiers.
+
+\input{t6.tex}
+
+
+The largest difference appeared on arrow signs. Spatial read 89.28\% of these images correctly. Sorted read 75.22\% correctly, and GAP read 67.13\% correctly. All three methods used the same network to find visual features. The difference came from how they presented these features to the classifier.
+
+Table 6 shows how this pattern carried over to the full test set. GAP reached 78.46\% accuracy. Sorted reached 84.61\%. This first increase shows that the size of the regional responses carries useful information even after the model loses their original order.
+
+Consider two maps with the same average. One may have a strong response in just one corner. The second may have an even response across the image. A single average treats them alike. The sorted list gives a classifier a way to tell them apart. This helps explain why keeping four values can help even when I remove their location names.
+
+Spatial raised overall accuracy to 87.30\%. It used the same four numbers from each map as Sorted. It kept the order of the regions, which allowed the classifier to learn a different weight for each location. A strong response in the top left could now count differently from a strong response in the top right.
+
+The difference was also clear in macro F1. Spatial scored 82.47\%, compared with 76.38\% for Sorted and 68.93\% for GAP. The gain over Sorted was larger for macro F1 than for accuracy. When a class has few images, reading many more of them correctly can have a clear effect on that class while adding little to the overall score.
+
+The full ConvNeSe-T run reached 96.23\% overall and 85.12\% on the arrow signs. Spatial reached 87.30\% overall and 89.28\% on the arrows. This change in ranking matters when choosing a model. It also needs care. The models used different networks, splits and training budgets. The comparison between Spatial and Sorted gives the clearest evidence for the role of position.
+
+\subsection{Paired comparisons at equal classifier size}
+
+
+\input{t7.tex}
+
+
+Table 7 compares the methods one seed at a time. Spatial improved overall accuracy over GAP by 8.72 points in the first run, 9.02 in the second and 8.76 in the third. The average gain was 8.83 points. This result held when the classifier began with different weights and saw the training examples in a different order.
+
+The comparison with Sorted gives a more focused answer to my question about location. Spatial gained 2.54, 2.76 and 2.76 points in overall accuracy. The average gain was 2.68 points, with a sample SD of 0.12 points. Both methods required exactly the same number of learned weights. The consistent gain supports keeping the four regions in their original order.
+
+The six directional classes showed an even clearer pattern. The smallest gain over Sorted was 13.33 points, and the largest was 14.81 points. The average was 14.06 points. Compared with GAP, the average gain was 22.14 points. The larger figure includes the benefit of keeping four values as well as the benefit of their order. The comparison with Sorted helps separate these two effects.
+
+For Spatial minus Sorted, the 95\% interval was 2.38 to 2.99 points for overall accuracy, 5.41 to 6.76 points for macro F1 and 12.23 to 15.89 points for directional accuracy. I calculated each interval before rounding the scores. Each gain was positive in all three runs. The same images appear in every run, so the intervals describe these training repeats only. They do not show how much the gain would vary on a new collection of signs.
+
+\subsection{Learning over five epochs}
+
+
+\begin{figure}[!htbp]\centering\includegraphics[width=.96\linewidth]{pooling.pdf}\caption{Frozen MobileNetV3-Small classifiers on 11,790 GTSRB validation images. Points are means and bars show one sample standard deviation over three seeds. Higher accuracy and lower loss are better.}\end{figure}
+
+Figure 5 follows the three classifiers from the first pass through the training images to the fifth. Spatial reached 85.12\% validation accuracy after one pass. Sorted reached 85.02\% after five passes. This makes the first pass a useful point of comparison for someone who has little time to train a new classifier.
+
+GAP made the largest rise over the five passes. Its validation accuracy moved from 68.51\% to 77.22\%. Sorted moved from 81.95\% to 85.02\%, while Spatial moved from 85.12\% to 88.24\%. The three curves rose at different rates. The scores describe what each method achieved within five passes. A longer run could change the size of the gaps.
+
+The second graph shows a measure called cross-entropy. It looks at how much probability the model gives to the true answer. If the true sign is keep left, a model that gives keep left a probability of 0.9 has a lower loss than one that gives it 0.6. Both could still make the correct final choice.
+
+At epoch five, the mean loss was 0.391 for Spatial, 0.523 for Sorted and 0.738 for GAP. Spatial had the highest validation accuracy and the lowest loss at that point. These two measures give a fuller view of the learning process. Accuracy counts the correct choices. Loss also reflects how strongly the model supported the true label.
+
+\subsection{Differences between instructions}
+
+
+\input{t8.tex}
+
+
+Table 8 gives an answer for each of the six arrow classes. Turn left ahead showed the largest change. Sorted read 27.22\% of these signs correctly. Spatial read 96.11\% correctly. Turn right ahead also improved, from 74.92\% to 96.83\%. The rise on both sides is useful evidence. A model that simply guessed left more often could improve its left-turn score at the expense of its right-turn score.
+
+Figure 6 shows five examples from the official test set. The first two show different mistakes. In image 00081, ConvNeSe-T read a right turn as a left turn. Both pooling methods got it right. In image 00254, Sorted read a left turn as a right turn in all three runs. Spatial got it right every time. The same change helped on image 00736, where the instruction was to keep left.
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\linewidth]{examples.pdf}
+\caption{Five GTSRB test photographs with their true labels and predictions. ConvNeSe-T uses the 70-epoch run at checkpoint 66. Sorted and Spatial use seed 42. I chose these examples to illustrate errors. Images from Stallkamp et al. (2011), matched by file ID. Predictions from this study.}
+\end{figure}
+
+The last two examples show the limits of the method. In 00122, Spatial read 30 km/h as 50 km/h. In 01242, both pooling methods missed the left branch of the arrow and chose straight ahead. Regional averages may keep enough detail to distinguish a large turn while losing a small branch or a digit.
+
+The keep-right signs tell another part of the story. Sorted already read 96.09\% of them correctly. Spatial raised that figure to 97.44\%. The gain of 1.35 points is much smaller than the gain for left turns. A class that starts close to 100\% has little room for improvement. The starting score therefore matters when I compare gains across classes.
+
+The signs that allow two movements raise a useful next question. Spatial read 58.06\% of straight-or-right signs and 60.00\% of straight-or-left signs correctly. For the latter group, the classifier chose straight ahead 45 times across 180 predictions. One possible explanation is that the main line of the arrow is easier to see than the smaller branch. Testing images at several resolutions could help check this idea.
+
+Table 8 also shows where the short ConvNeSe-T runs led. For straight or right, they reached 87.78\% recall compared with 58.06\% for Spatial. The average over all six classes can hide a large difference for an individual instruction. A system intended for junctions should be tested separately on signs with branching arrows.
+
+\subsection{Opposite-direction errors}
+
+
+\input{t9.tex}
+
+
+Table 9 counts the cases where a classifier chose the matching sign for the opposite side. The six classes gave 1,290 decisions in each run. Across three runs this made 3,870 decisions per method. These are three readings of each photograph.
+
+Sorted made 224, 227 and 228 reversals across the three seeds. Spatial made 41, 35 and 40. This is a fall from 679 to 116. The relative reduction was $(679-116)/679\times100=82.92\%$. The denominator is the number of reversals made by Sorted. It is different from the 1,290 distinct photographs and from the 3,870 decisions per method.
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\linewidth]{reversals.pdf}
+\caption{Opposite-direction errors for six GTSRB classes. Each row shows the true instruction followed by the wrong prediction. Counts sum three runs on the same 1,290 images. Shorter bars mean fewer mistakes. Source is the saved predictions from this study.}
+\end{figure}
+
+Figure 7 shows where the reduction came from. Sorted read turn left as turn right 249 times. Spatial did so once. In the other direction the count fell from 120 to eight. The keep-left error remained common. Of the 116 reversals left under Spatial, 92 were keep-left signs read as keep right. This one class is a good place to begin the next test.
+
+I also checked how often the same photograph led to a reversal across the three runs. Spatial made fewer reversals on 217 of the 1,290 images, more on one image and the same number on 1,072 images. On 161 photographs, Sorted gave the opposite instruction in every run and Spatial never did. Avoiding a reversal still leaves the possibility of choosing a different wrong sign.
+
+The net gain was 544 correct arrow decisions. Other types of mistakes rose from 280 to 299, a difference of 19. Subtracting these 19 from the 563 fewer reversals gives 544 extra correct readings. Most of the change in directional accuracy can therefore be traced to a very specific choice between two signs.
+
+This distinction is useful when deciding what to test next. A model that often chooses the opposite side needs better information about direction. A model that misses a branch may need a closer view of the arrow. A single accuracy score combines these two problems. Counting the choices separately shows which one responded most clearly to keeping the regional order.
+
+\subsection{Sensitivity to the mix of signs}
+
+
+The keep-right class contains 690 of the 1,290 directional images. It has more examples than the other five classes combined. A score based on individual photographs therefore gives this class a large influence. I also calculated a second score by giving every directional class the same weight.
+
+With equal class weights, mean recall was 42.73\% for GAP, 54.15\% for Sorted and 78.26\% for Spatial. The ranking stayed the same. The difference between the two ways of averaging is useful for interpreting the 89.28\% directional score. That score describes the images in the test set. The 78.26\% figure describes an equal mix of the six instructions.
+
+I checked whether the strong result for turn left ahead could explain the full gain. I left that class out of the calculation and kept the original predictions for the other 1,170 images. Spatial reached 88.58\%, compared with 80.14\% for Sorted. The mean gain was 8.43 points. Keeping position still helped when I set aside the class with the largest improvement.
+
+I then repeated the calculation without the most common sign, keep right. Among the remaining 600 images, Spatial reached 79.89\% and Sorted reached 51.22\%. The difference grew to 28.67 points. These two checks show why it is useful to know which signs appear most often on a particular route. The expected gain can change with the mix of signs.
+
+I also looked at the three pairs from the point of view of a driver who must choose a side. The test set had 270 images in the three classes that point left and 1,020 in the three classes that point right. I kept the original labels. For example, a prediction of turn left was still wrong for a sign that meant keep left.
+
+For the left group, accuracy rose from 35.06\% with Sorted to 76.42\% with Spatial. For the right group, it rose from 85.85\% to 92.68\%. The gain was larger on the side with fewer examples. This helps explain why the change in the average across classes was so strong. A small group of signs can benefit greatly even when it has little weight in the total image count.
+
+I made these extra comparisons after seeing the results for the full set. The two groups contain different numbers of signs and different mixes of instructions. A useful follow-up would pair left and right signs of the same type, taken at similar distances and in similar light. This would let me study the effect of direction with fewer changes in the pictures themselves.
+
+\subsection{Class gains and remaining errors}
+
+
+\begin{figure}[!htbp]\centering\includegraphics[width=.96\linewidth]{classes.pdf}\caption{Change in GTSRB test recall from Sorted to Spatial across three seeds. Positive values favor Spatial. Green marks the six arrow classes, blue marks other gains and orange marks other losses.}\end{figure}
+
+Figure 8 compares all 43 classes. Spatial improved mean recall over Sorted in 30 classes and matched it in three. Sorted had higher recall in ten. The right-hand curve warning is an example outside the six arrow classes. Its recall rose from 38.89\% to 64.81\%. A bend in a road symbol can also carry information about direction.
+
+I matched each Spatial decision to the Sorted decision on the same image and seed. Across the full test set, Spatial corrected 1,903 choices that Sorted got wrong. Sorted was correct on 886 choices that Spatial missed. The difference was 1,017 extra correct decisions across all three runs.
+
+Of these 1,017 extra correct decisions, 544 came from the six arrow classes. These classes made up 10.21\% of the images and accounted for 53.49\% of the net gain. A relatively small part of the test set therefore explains more than half the overall improvement.
+
+The other 11,340 images also showed a gain. Spatial reached 87.07\% compared with 85.68\% for Sorted. The three runs added 140, 157 and 176 correct decisions on these images. This smaller but consistent change helps explain why the method also improved the overall score.
+
+Speed limit signs offer a useful contrast. In image 00122.png the true speed limit is 30 km/h. Sorted read it correctly in all three runs. Spatial read it as 50 km/h each time. Across the full 30 km/h class, recall went from 81.06\% for Sorted to 78.66\% for Spatial. A close look at the first digit may be more useful here than the broad layout of the sign. This example suggests a practical follow-up test using a finer grid around the digits.
+
+Another example comes from the warning sign for a double curve. The correct label appeared in 72.96\% of the Sorted results and 70.00\% of the Spatial results. Across the three runs, Sorted read this sign as road work 23 times. Spatial did so 47 times. Both signs have a triangular outline. A useful next step is to check whether the picture inside the triangle is clear enough for the classifier to see the difference.
+
+These examples suggest a simple way to review a new model. First, count how often it changes the answer for each sign. Then look at the old and new answers together. The first count shows where the change happened. The second shows whether the model changed a speed limit, reversed a direction or confused two warning symbols. Those details give the person reviewing the system a clearer picture of what a driver might see.
+
+\subsection{Training time and storage}
+
+
+A linear classifier learns one weight for each input and one extra value for each output class. With 576 inputs and 43 classes, GAP learned 24,811 values. Spatial and Sorted each learned 99,115 values. At four bytes per number, the input vector for one image takes 2,304 bytes for GAP or 9,216 bytes for either four-region method. This is the main storage cost of keeping more regional information.
+
+Generating the features for all 51,839 images took 170.32 seconds on a Tesla T4. I saved them once and reused them for all nine classifiers. On the CPU, the five training passes took an average of 2.42 seconds for GAP, 5.33 seconds for Sorted and 5.00 seconds for Spatial. These times cover training the last layer. They leave out the earlier work of reading the images, sorting values and preparing the features.
+
+A ten-epoch ConvNeSe-T run took about 53 minutes on average for training and validation. It updated the whole network. The short training times for the MobileNetV3 classifiers show the benefit of saving features when comparing several versions of the last layer. Measuring the time needed to read a new camera image would require a separate test on the device that will use the model.
+
+\subsection{Interpretation and practical limits}
+
+
+The main finding is that order helps even when both classifiers have the same size. Both classifiers learned 99,115 parameters. Keeping location led to 563 fewer reversals, while other arrow errors rose by 19. A single score for all 43 classes hides both changes. In a review of a driver assistance system, I would report wrong-side instructions separately from missed branches and speed-limit errors.
+
+Sorting also changes how the values from different maps line up. For instance, the strongest response in one map may occur on the left while the strongest in another occurs on the right. After sorting, both occupy the last place in their lists. Keeping the original order lets the classifier link clues from the same part of the image across maps. The experiment measures the combined value of these location cues.
+
+My results apply to cropped German signs. A camera system also needs to find the sign in a larger scene. I did not test that step. The three short runs measure how much the ten-epoch result varies. The 70-epoch score comes from one run. I would repeat the longer schedule with seeds 43 and 44 and then run all three seeds with whole tracks kept together. This would help separate the effects of the training schedule and the split.
+
+The official test labels used here give an image ID and class, without a physical track ID. I therefore did not estimate a track-level confidence interval. The subgroup checks also use the same test predictions that first drew attention to these errors. The next check should use new signs and a fixed list of questions chosen in advance.
+\section{Conclusion and future work}
+
+I reproduced ConvNeSe-T with horizontal flipping and reached 96.23\% accuracy on the official GTSRB test set. The three ten-epoch runs averaged 95.61\%. The full run read most signs correctly, but it mistook 90 right turns for left turns.
+
+The second experiment showed why location matters. Keeping four regional means in place raised directional accuracy from 75.22\% to 89.28\% and overall accuracy from 84.61\% to 87.30\%. With the same 99,115 trainable parameters, the number of opposite-direction errors fell by 82.92\%. The gain was largest for left turns. Keep-left signs still accounted for 92 of the 116 remaining reversals.
+
+The next test is to shift each crop left, right, up and down by a fixed number of pixels. I would measure how often each shift changes a correct answer into the opposite instruction. This would show how much the result depends on a sign being close to the center.
+
+\section*{Data and code availability}
+The GTSRB images and labels are available from the \href{https://benchmark.ini.rub.de/gtsrb_dataset.html}{benchmark authors}. The project files include the training notebooks, split files and saved predictions. The accompanying source files include the calculations for the added figures and confidence intervals.
+
+\section*{Declaration of generative AI use}
+I used OpenAI ChatGPT for code generation, writing support and report formatting.
+
+\clearpage\section*{References}
+\small\raggedright
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+He, K., Zhang, X., Ren, S., Sun, J., 2014. Spatial pyramid pooling in deep convolutional networks for visual recognition. ECCV. \url{https://arxiv.org/abs/1406.4729}
+
+Hou, Q., Zhou, D., Feng, J., 2021. Coordinate attention for efficient mobile network design. CVPR, 13708--13717. \url{https://doi.org/10.1109/CVPR46437.2021.01350}
+
+Howard, A., et al., 2019. Searching for MobileNetV3. ICCV, 1314--1324. \url{https://doi.org/10.1109/ICCV.2019.00140}
+
+Hu, J., Shen, L., Sun, G., 2018. Squeeze-and-excitation networks. CVPR, 7132--7141. \url{https://doi.org/10.1109/CVPR.2018.00745}
+
+Lazebnik, S., Schmid, C., Ponce, J., 2006. Beyond bags of features: Spatial pyramid matching for recognizing natural scene categories. CVPR, 2169--2178. \url{https://doi.org/10.1109/CVPR.2006.68}
+
+Lin, M., Chen, Q., Yan, S., 2014. Network in network. ICLR. \url{https://arxiv.org/abs/1312.4400}
+
+Liu, Z., Mao, H., Wu, C.-Y., Feichtenhofer, C., Darrell, T., Xie, S., 2022. A ConvNet for the 2020s. CVPR. \url{https://arxiv.org/abs/2201.03545}
+
+Loshchilov, I., Hutter, F., 2019. Decoupled weight decay regularization. ICLR. \url{https://openreview.net/forum?id=Bkg6RiCqY7}
+
+Razavian, A.S., Azizpour, H., Sullivan, J., Carlsson, S., 2014. CNN features off-the-shelf: An astounding baseline for recognition. CVPR Workshops. \url{https://arxiv.org/abs/1403.6382}
+
+Schulte, J.V., Peters, S., 2026. Energy-efficient traffic sign recognition using directly trained spiking neural networks and population decoding. Frontiers in Neuroscience 20, 1771436. \url{https://doi.org/10.3389/fnins.2026.1771436}
+
+Shorten, C., Khoshgoftaar, T.M., 2019. A survey on image data augmentation for deep learning. Journal of Big Data 6, 60. \url{https://doi.org/10.1186/s40537-019-0197-0}
+
+Soufi, N., Valdenegro-Toro, M., 2019. Data augmentation with symbolic-to-real image translation GANs for traffic sign recognition. arXiv preprint. \url{https://arxiv.org/abs/1907.12902}
+
+Stallkamp, J., Schlipsing, M., Salmen, J., Igel, C., 2011. The German Traffic Sign Recognition Benchmark: A multi-class classification competition. IJCNN, 1453--1460. \url{https://doi.org/10.1109/IJCNN.2011.6033395}
+
+Stallkamp, J., Schlipsing, M., Salmen, J., Igel, C., 2012. Man vs. computer: Benchmarking machine learning algorithms for traffic sign recognition. Neural Networks 32, 323--332. \url{https://doi.org/10.1016/j.neunet.2012.02.016}
+
+Student, 1908. The probable error of a mean. Biometrika 6 (1), 1--25. \url{https://doi.org/10.1093/biomet/6.1.1}
+
+timm, n.d. MobileNetV3-Small, ImageNet-1k weights and model card. Hugging Face. \url{https://huggingface.co/timm/mobilenetv3_small_100.lamb_in1k}
+
+Wei, W., Zhang, L., Yang, K., Li, J., Cui, N., Han, Y., Zhang, N., Yang, X., Tan, H., Wang, K., 2024. A lightweight network for traffic sign recognition based on multi-scale feature and attention mechanism. Heliyon 10, e26182. \url{https://doi.org/10.1016/j.heliyon.2024.e26182}
+
+Wong, A., Shafiee, M.J., St. Jules, M., 2018. MicronNet: A highly compact deep convolutional neural network architecture for real-time embedded traffic sign classification. \url{https://arxiv.org/abs/1804.00497}
+
+Yildiz, A.S., Meng, H., Swash, M.R., 2026. Optimizing AI-based traffic sign recognition in electric vehicles with GELU-activated CNNs. World Electric Vehicle Journal 17, 144. \url{https://doi.org/10.3390/wevj17030144}
+\end{document}

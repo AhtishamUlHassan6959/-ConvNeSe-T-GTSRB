@@ -1,0 +1,29 @@
+\documentclass[preprint,11pt,authoryear]{elsarticle}
+\usepackage{lmodern,booktabs,graphicx,url}
+\usepackage[a4paper,margin=25mm]{geometry}
+\setlength{\tabcolsep}{5pt}
+\emergencystretch=2em
+\raggedbottom
+\journal{Journal of Traffic and Transportation Engineering (English Edition)}
+\begin{document}\linespread{1.12}\selectfont
+
+
+\pagestyle{empty}\noindent\textbf{CS877 \quad MANUSCRIPT PLAN}\hfill Ahtisham Ul Hassan Malik / 624383
+\par\medskip\hrule\bigskip
+\noindent{\Large\bfseries\raggedright Traffic Sign Recognition: Reproducing ConvNeSe-T and\\Exploring Spatial Pooling for Directional Sign Classification\par}
+\bigskip\subsection*{Target journal and fit}
+\emph{Journal of Traffic and Transportation Engineering (English Edition)}. SCImago 2025, Q1 in Civil and Structural Engineering, ranked 23 of 445. \par\smallskip\noindent\textbf{Scope fit.} My study tests arrow recognition for use in driver assistance systems.
+\subsection*{Draft abstract}
+
+A left turn and a right turn can look almost the same. I tested whether keeping the position of an arrow helps a model tell them apart. I used the German Traffic Sign Recognition Benchmark. First, I reproduced ConvNeSe-T with horizontal flipping. It reached 96.23\% accuracy on 12,630 test images after a 70-epoch schedule. Three shorter runs averaged 95.61\% after ten epochs. I then used a fixed MobileNetV3-Small network to compare three ways of summarizing image features. Two classifiers used the same four values per feature map and the same 99,115 trainable parameters. One sorted the values by size. The other kept them in place. Keeping position raised overall accuracy from 84.61\% to 87.30\%. On six arrow classes, accuracy rose from 75.22\% to 89.28\%. Across three runs on the same 1,290 arrow images, opposite-direction errors fell from 679 to 116, a reduction of 82.92\%.
+
+\subsection*{My contributions}
+\begin{enumerate}\setlength{\itemsep}{3pt}
+\item I reproduced ConvNeSe-T and measured the gap of 3.62 percentage points between my test accuracy and the published headline score (Table 1 and Figure 3).
+\item I measured how much accuracy changed across three ten-epoch runs and counted which signs the model confused (Tables 3--5 and Figure 4).
+\item I compared three pooling methods and tested the value of position with two classifiers of equal size (Figure 2 and Tables 6--7).
+\item I traced left and right mix-ups to individual signs and counted them for each direction (Figures 6--7 and Tables 8--9).
+\end{enumerate}
+\small\noindent SCImago journal ranking\\
+\url{https://www.scimagojr.com/journalsearch.php?q=21100784267&tip=sid}
+\end{document}

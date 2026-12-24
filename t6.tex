@@ -1,0 +1,9 @@
+\begin{table}[!htbp]\centering\small
+\caption{GTSRB test scores (\%, higher is better) and training cost for frozen MobileNetV3-Small. Means $\pm$ sample SD over three seeds. The arrow subset covers 1,290 images. CPU seconds cover five epochs of head training only (lower is better).}\vspace{3pt}
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Pooling & Accuracy & Macro F1 & Arrows & CPU s \\
+\midrule
+GAP & 78.46 $\pm$ 0.26 & 68.93 $\pm$ 0.59 & 67.13 $\pm$ 0.89 & 2.42 $\pm$ 2.29 \\
+Sorted & 84.61 $\pm$ 0.22 & 76.38 $\pm$ 0.10 & 75.22 $\pm$ 0.66 & 5.33 $\pm$ 1.80 \\
+Spatial & 87.30 $\pm$ 0.34 & 82.47 $\pm$ 0.36 & 89.28 $\pm$ 0.09 & 5.00 $\pm$ 2.13 \\
+\bottomrule\end{tabular}\end{table}
